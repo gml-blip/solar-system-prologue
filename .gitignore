@@ -1,0 +1,7 @@
+__pycache__/
+node_modules/
+earth-arrival/frames/
+.threejs-earth-renderer/portrait-config.json
+qwen-voice/mandarin-profile.txt
+qwen-voice/*-bed.wav
+qwen-voice/mandarin-mix.wav

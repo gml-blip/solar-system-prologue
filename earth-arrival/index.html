@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><style>*{margin:0}body{background:#04060a}canvas{display:block}</style>
+<script type="module">
+import * as T from './three.module.js';
+const render=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+render.setSize(1080,1920);document.body.append(render.domElement);render.setClearColor(0x04060a);
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(37,1080/1920,.1,100);
+const photo=await new T.TextureLoader().loadAsync('./apollo17.jpg');
+const globe=new T.Mesh(new T.SphereGeometry(1,192,128),new T.ShaderMaterial({
+uniforms:{photo:{value:photo}},
+vertexShader:'varying vec3 n;varying vec3 vn;void main(){n=normal;vn=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+fragmentShader:`uniform sampler2D photo;varying vec3 n;varying vec3 vn;void main(){vec3 norm=normalize(n);vec2 uv=.5+.493*norm.xy;vec3 albedo=texture2D(photo,uv).rgb;float light=.18+.82*smoothstep(-.46,.64,dot(norm,normalize(vec3(-.78,.34,.58))));float rim=pow(1.-max(normalize(vn).z,0.),4.);gl_FragColor=vec4(albedo*light+vec3(.04,.17,.31)*rim,1.);}`}));
+scene.add(globe);
+const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+function setFrame(f){const t=f/30;const reveal=ease(t/1.3),push=ease((t-1.10)/1.94);cam.position.set(.10-.09*push,.09+.10*push,6.7-.55*reveal-2.56*push);cam.lookAt(.05+.22*push,-.18+.18*push,0);globe.rotation.set(.018+.023*push,-.09+.072*reveal+.06*push,-.13+.052*push);render.render(scene,cam);}
+setFrame(0);
+window.__SCENE_3D_EXPORT__={isReady:()=>true,getTotalFrames:()=>110,getSize:()=>({width:1080,height:1920,fps:30}),setFrame};
+</script>
